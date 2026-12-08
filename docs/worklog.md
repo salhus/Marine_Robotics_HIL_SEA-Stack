@@ -7,7 +7,36 @@ three-way coordination is written down.
 
 ---
 
-## Current state (2026-09-16)
+## 2026-12-07 — SEA-Stack v1.2.0, portable Chrono 10
+
+Plan steps 1–2 of the 2026-09-16 entry are done (new tagged release adopted, rebuilt, hydro re-verified).
+
+| Tree | Now |
+|---|---|
+| `~/SEA-Stack` | branch `v1.2.0-local` = tag `v1.2.0` + cherry-pick `079d37e` (UI starts with sim running); not pushed. `salhus/linux-support-fixes` is no longer needed — v1.2.0 builds against Chrono 10 and produces hydro |
+| `~/project-chrono_v10` | Chrono 10.0.0 rebuilt **portable** (`build_portable` → `install`): `CH_USE_SIMD=OFF`, Eigen align 16, HDF5/OpenMP/Parsers/ROS/VSG. The old native install is retired |
+| `~/project-chrono_sh` / `~/project-chrono` | `chrono-dev` (`salhus/chrono@feature/actuators`) / `chrono-main`; not SEA-Stack-compatible |
+| this repo | `~/projects/work/hil/Marine_Robotics_HIL_SEA-Stack` |
+
+**Why portable:** SEA-Stack ≥ v1.0.0 pins `EIGEN_MAX_ALIGN_BYTES=16` on
+`SEAStack::Core`; a `-march=native` Chrono (align 32) is an ODR/heap mismatch.
+
+**Verified** (`chrono10 && seastack`): `colcon build --symlink-install` → 5/5
+packages, no source changes; SIL `/joint_states` ≈ 99 Hz; with
+`seastack_h5_path:=…/oswec.h5 wave_hs_m:=0.05` and `~/enable_hydro` engaged,
+`wave_elevation` and `hydro_torque_raw` are finite and non-zero.
+
+**Reproducing on another machine:**
+[`linux-seastack-setup/NEW_MACHINE.md`](https://github.com/salhus/linux-seastack-setup/blob/main/NEW_MACHINE.md)
+(bootstrap scripts + `verify.sh`).
+
+**Still open:** `chrono_flap_node` uses Chrono's `ChVisualSystemVSG`, not
+SEA-Stack's new viewer (`seastack::viz::GUI` via `seastack_app_lib`) — port
+deferred. `docs/local-chrono-build.md` refreshed for Chrono 10 option names.
+
+---
+
+## Previous state (2026-09-16) — superseded by the entry above
 
 ### Priority
 
@@ -113,7 +142,6 @@ ros2 launch chrono_flap_sim sil_mode.launch.py \
   checked out at `~/capytaine`.
 - `docs/VSG_SETUP.md` still needs the `VSG_FILE_PATH` correction (must be the
   Chrono data dir, not `data/vsg`).
-- `docs/local-chrono-build.md` likely still references the pre-v10 tree.
 - SEA-Stack upstream issues worth filing: `cmake --install` yaml-cpp conflict,
   and `GET_RUNTIME_DEPENDENCIES` missing `DIRECTORIES` for Chrono/urdfdom.
 - Consider a `require_hydro` parameter on `chrono_flap_node` to make a failed

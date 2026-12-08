@@ -1,5 +1,8 @@
 # Project Status — End of Week 2026-06-12
 
+> Snapshot from 2026-06-12. For the current toolchain (SEA-Stack v1.2.0-local,
+> portable Chrono 10) see [`docs/worklog.md`](docs/worklog.md).
+
 **Repo:** [`salhus/Marine_Robotics_HIL_SEA-Stack`](https://github.com/salhus/Marine_Robotics_HIL_SEA-Stack)
 **HEAD:** `4ea782d` on `main`
 **Tagline:** Wave Energy Converter HIL dynamometer with SEA-Stack hydrodynamics — ROS 2 Jazzy + Project Chrono + SEA-Stack integration
